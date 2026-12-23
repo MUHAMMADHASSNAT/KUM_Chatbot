@@ -57,8 +57,17 @@ Do not run `seed.py --reset` again unless you want to wipe admin changes and log
 - The free plan asks you to click "Run until 3 months from today" in the Web tab once every 3 months.
 - The data is SAMPLE data and the site shows a notice saying so; keep that notice on a public site.
 
-## Other hosts (not recommended for this project)
+## Vercel (live demo: https://kum-chatbot.vercel.app)
+The GitHub repo is connected to the Vercel project `kum-chatbot`: every `git push` to `main`
+deploys automatically. Vercel finds the Flask `app` in `wsgi.py`; `vercel.json` keeps tests/docs out.
+
+- Environment variables (Vercel → Project → Settings → Environment Variables):
+  `SECRET_KEY` (random, keeps logins valid) and `ADMIN_PASSWORD` (admin login, user `admin`).
+- Vercel is serverless: only `/tmp` can be written, so the app seeds a fresh SQLite database
+  in `/tmp` on each cold start. **Admin edits, chat logs and feedback are temporary** and can be
+  different between instances. Use PythonAnywhere (above) when admin changes must be kept.
+
+## Other hosts
 - **Render.com (free):** works with `gunicorn wsgi:application`, but the free disk is wiped
   on every restart, so admin edits and logs are lost, and the site sleeps after 15 minutes.
-- **Vercel / Netlify:** serverless, SQLite cannot be saved — not suitable.
 - **Hugging Face Spaces:** a Flask (Docker) Space needs a paid PRO account.
