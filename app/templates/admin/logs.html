@@ -1,0 +1,41 @@
+{% extends "admin/base_admin.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0">Chat logs <span class="badge text-bg-secondary">{{ page.total }}</span></h1>
+  <div class="btn-group btn-group-sm" role="group" aria-label="Filter">
+    {% for key, label in [('all','All'), ('answered','Answered'), ('unanswered','Unanswered')] %}
+      <a class="btn btn-outline-primary {{ 'active' if status == key }}" href="{{ url_for('admin.logs', status=key) }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</div>
+<div class="card"><div class="table-responsive">
+<table class="table table-sm align-middle mb-0">
+  <thead class="table-light"><tr><th>Time</th><th>Question</th><th>Topic</th><th>Program</th><th>Confidence</th><th>Status</th><th>Feedback</th></tr></thead>
+  <tbody>
+  {% for log in page.items %}
+    <tr>
+      <td class="text-nowrap small">{{ log.created_at.strftime('%d %b %Y %H:%M') }}</td>
+      <td>
+        <details><summary>{{ log.user_message }}</summary>
+          <div class="log-answer small mt-2">{{ log.bot_response }}</div></details>
+      </td>
+      <td>{{ topic_labels.get(log.topic, log.topic) }}</td>
+      <td>{{ log.programs or '-' }}</td>
+      <td>{{ '%.2f'|format(log.confidence) }}</td>
+      <td>{% if log.answered %}<span class="badge text-bg-success">Answered</span>{% else %}<span class="badge text-bg-danger">Unanswered</span>{% endif %}</td>
+      <td>{% if log.feedback %}{{ '👍' if log.feedback.rating == 1 else '👎' }}{% else %}-{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="text-center text-muted py-4">No chats yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% if page.pages > 1 %}
+<nav class="mt-3" aria-label="Pages"><ul class="pagination pagination-sm">
+  {% if page.has_prev %}<li class="page-item"><a class="page-link" href="{{ url_for('admin.logs', status=status, page=page.prev_num) }}">Previous</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">Page {{ page.page }} of {{ page.pages }}</span></li>
+  {% if page.has_next %}<li class="page-item"><a class="page-link" href="{{ url_for('admin.logs', status=status, page=page.next_num) }}">Next</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% endblock %}

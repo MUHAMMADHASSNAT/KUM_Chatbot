@@ -1,0 +1,24 @@
+{% extends "admin/base_admin.html" %}
+{% from "admin/_macros.html" import render_field %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <a href="{{ url_for('admin.unanswered') if original_question else url_for('admin.entity_list', entity=entity) }}" class="small">← Back</a>
+    <h1 class="h4 my-3">{{ heading }}</h1>
+    {% if original_question %}
+      <div class="alert alert-info">Student asked: <strong>“{{ original_question }}”</strong><br>
+        <span class="small">Write the answer below. The student's wording is saved as an extra phrasing automatically.</span></div>
+    {% endif %}
+    <div class="card"><div class="card-body">
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {% for field in form %}{{ render_field(field) }}{% endfor %}
+        <div class="d-flex gap-2">
+          {{ form.submit(class="btn btn-primary") }}
+          <a class="btn btn-outline-secondary" href="{{ url_for('admin.unanswered') if original_question else url_for('admin.entity_list', entity=entity) }}">Cancel</a>
+        </div>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

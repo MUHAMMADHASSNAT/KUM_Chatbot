@@ -1,0 +1,28 @@
+{% extends "admin/base_admin.html" %}
+{% block content %}
+<h1 class="h4 mb-1">Unanswered questions <span class="badge text-bg-danger">{{ items|length }}</span></h1>
+<p class="text-muted small mb-3">Questions the chatbot was not confident about. Turn useful ones into FAQs, so the bot answers them next time, or dismiss them.</p>
+<div class="card"><div class="table-responsive">
+<table class="table align-middle mb-0">
+  <thead class="table-light"><tr><th>Time</th><th>Question</th><th>Best score</th><th class="text-end">Actions</th></tr></thead>
+  <tbody>
+  {% for log in items %}
+    <tr>
+      <td class="text-nowrap small">{{ log.created_at.strftime('%d %b %Y %H:%M') }}</td>
+      <td>{{ log.user_message }}</td>
+      <td>{{ '%.2f'|format(log.confidence) }}</td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-primary" href="{{ url_for('admin.convert_unanswered', log_id=log.id) }}">Convert to FAQ</a>
+        <form method="post" action="{{ url_for('admin.dismiss_unanswered', log_id=log.id) }}" class="d-inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-secondary" type="submit">Dismiss</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="text-center text-muted py-4">No open unanswered questions. 🎉</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% endblock %}

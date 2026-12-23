@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "admin/_macros.html" import render_field, flashes %}
+{% block title %}Admin login | {{ site.university_name }}{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block body %}
+<div class="login-wrap">
+  <div class="card shadow-sm login-card">
+    <div class="card-body p-4">
+      <h1 class="h4 mb-1">Admin login</h1>
+      <p class="text-muted small mb-4">{{ site.university_name }} · Admission Chatbot</p>
+      {{ flashes() }}
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {{ render_field(form.username) }}
+        {{ render_field(form.password) }}
+        {{ form.submit(class="btn btn-primary w-100") }}
+      </form>
+      <div class="text-center mt-3"><a href="{{ url_for('chat.index') }}" class="small">← Back to chatbot</a></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

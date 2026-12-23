@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">{% endblock %}
+{% block body_class %}chat-page{% endblock %}
+{% block body %}
+<div class="chat-shell">
+  <header class="chat-header">
+    <div class="d-flex align-items-center gap-3">
+      <div class="logo-badge" aria-hidden="true">{{ (site.short_name or 'KUM')[:3] }}</div>
+      <div>
+        <h1 class="h5 mb-0">{{ site.university_name }}</h1>
+        <div class="small header-sub"><span class="status-dot"></span> Admission Assistant · online 24/7</div>
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-sm btn-outline-light" id="resetBtn" title="Start a new conversation">New chat</button>
+      <a class="btn btn-sm btn-outline-light d-none d-sm-inline-block" href="{{ url_for('auth.login') }}">Admin</a>
+    </div>
+  </header>
+
+  {% if site.data_notice %}
+  <div class="sample-notice" role="note">⚠ {{ site.data_notice }}</div>
+  {% endif %}
+
+  <main id="messages" class="chat-messages" aria-live="polite">
+    <div class="msg bot">
+      <div class="bubble">
+        <strong>Hello! 👋 How can I help you?</strong><br>
+        I am the admission chatbot of {{ site.university_name }}.<br>
+        <span class="text-muted small">Aap English ya Roman Urdu mein pooch sakte hain, maslan
+        <em>“BSCS ki fees kitni hai?”</em></span>
+      </div>
+    </div>
+  </main>
+
+  <div id="typing" class="typing d-none" aria-label="Assistant is typing">
+    <span></span><span></span><span></span>
+  </div>
+
+  <div class="quick-replies" id="quickReplies">
+    {% for label, question in quick_replies %}
+      <button type="button" class="btn btn-sm quick-btn" data-question="{{ question }}">{{ label }}</button>
+    {% endfor %}
+  </div>
+
+  <form id="chatForm" class="chat-input" autocomplete="off">
+    <label for="messageInput" class="visually-hidden">Your question</label>
+    <input id="messageInput" class="form-control" maxlength="500"
+           placeholder="Type your question… e.g. BSCS fee?" required>
+    <button class="btn btn-send" type="submit" id="sendBtn">Send</button>
+  </form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/chat.js') }}"></script>{% endblock %}

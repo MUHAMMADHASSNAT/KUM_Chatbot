@@ -1,0 +1,30 @@
+{% extends "admin/base_admin.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h4 mb-0">Feedback <span class="badge text-bg-secondary">{{ items|length }}</span></h1>
+  <div class="btn-group btn-group-sm" role="group" aria-label="Filter">
+    {% for key, label in [('all','All'), ('up','👍 Helpful'), ('down','👎 Not helpful')] %}
+      <a class="btn btn-outline-primary {{ 'active' if rating == key }}" href="{{ url_for('admin.feedback', rating=key) }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</div>
+<p class="text-muted small">👎 answers show where an FAQ answer should be improved or where more wordings are needed.</p>
+<div class="card"><div class="table-responsive">
+<table class="table align-middle mb-0">
+  <thead class="table-light"><tr><th>Time</th><th>Rating</th><th>Question</th><th>Topic</th><th>Bot answer</th></tr></thead>
+  <tbody>
+  {% for fb in items %}
+    <tr>
+      <td class="text-nowrap small">{{ fb.created_at.strftime('%d %b %Y %H:%M') }}</td>
+      <td class="fs-5">{{ '👍' if fb.rating == 1 else '👎' }}</td>
+      <td>{{ fb.chat_log.user_message }}</td>
+      <td>{{ topic_labels.get(fb.chat_log.topic, fb.chat_log.topic) }}</td>
+      <td><details><summary class="small">Show</summary><div class="log-answer small mt-2">{{ fb.chat_log.bot_response }}</div></details></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="text-center text-muted py-4">No feedback yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div></div>
+{% endblock %}
